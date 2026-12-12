@@ -75,8 +75,8 @@ close                        ──▶     pane or tab closes
 | `claude` | full round-trip |
 
 See [`references/harnesses.md`](.agents/skills/herdr-subagent/references/harnesses.md)
-for per-CLI flags and caveats. Tested on Linux; macOS should work but is
-untested. Windows needs WSL. `cline` is not supported, because herdr 0.7.5
+for per-CLI flags and caveats. Tested on Linux, and on macOS with
+`opencode`; other delegates are untested on macOS. Windows needs WSL. `cline` is not supported, because herdr 0.7.5
 does not detect it as an agent.
 
 ## Install
@@ -87,7 +87,7 @@ into Antigravity CLI, Codex, Claude Code, Gemini CLI, Cline, or OpenCode:
 ```text
 Install herdr-subagent. Using git with my existing credentials (do not
 download raw files or archives), clone https://github.com/AgentTooling/herdr-subagent
-at tag v0.1.4 with --depth 1 and git's terminal prompt disabled
+at tag v0.1.5 with --depth 1 and git's terminal prompt disabled
 (GIT_TERMINAL_PROMPT=0) into a new temporary directory outside any project;
 a "not a commit" warning about the tag is normal. If the clone fails for lack
 of credentials, stop and tell me how to sign in. Then read AGENT-INSTALL.md
@@ -96,8 +96,8 @@ existing files, ask me which harnesses to install for, and report every file
 you created or changed.
 ```
 
-This prompt pins release `v0.1.4`. To install another release, change the
-tag; to track the default branch, drop `at tag v0.1.4`. On a fork, mirror, or
+This prompt pins release `v0.1.5`. To install another release, change the
+tag; to track the default branch, drop `at tag v0.1.5`. On a fork, mirror, or
 enterprise host, substitute the remote you clone from.
 
 **What the prompt does:** your agent clones this repository with your own git

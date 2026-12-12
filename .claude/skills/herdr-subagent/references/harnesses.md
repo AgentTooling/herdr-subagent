@@ -1,6 +1,7 @@
 # Delegate CLI notes
 
-Verified on 2026-11-21 with herdr 0.7.5 on Linux. Re-check these notes after
+Verified on 2026-11-21 with herdr 0.7.5 on Linux, and re-verified for
+`opencode` on 2026-12-12 with herdr 0.9.5 on macOS. Re-check these notes after
 upgrading herdr or a delegate CLI; `herdr agent start --help` lists the kinds
 herdr can start.
 
@@ -21,7 +22,7 @@ configuration, so install it only when the user asks.
 
 | Kind | Tested version | Verified | Model flag | Permission and mode flags |
 | --- | --- | --- | --- | --- |
-| `opencode` | v2.4.2 | full lifecycle in split and tab, including concurrent `--standalone` instances with per-launch config overrides | none in TUI; use `--env OPENCODE_CONFIG=<file>` or `--env 'OPENCODE_CONFIG_CONTENT={"model":"<provider>/<model>"}'` with `-- --standalone` (skip it if the user's `opencode` command already passes it) | `--auto`, `--standalone` |
+| `opencode` | v2.4.2, v2.5.1 | full lifecycle in split and tab, including concurrent `--standalone` instances with per-launch config overrides (v2.4.2); split lifecycle with an `OPENCODE_CONFIG_CONTENT` model override (v2.5.1) | none in TUI; use `--env OPENCODE_CONFIG=<file>` or `--env 'OPENCODE_CONFIG_CONTENT={"model":"<provider>/<model>"}'` with `-- --standalone` (skip it if the user's `opencode` command already passes it) | `--auto`, `--standalone` |
 | `claude` | 2.1.330 | spawn, prompt, wait, report, close | `--model <alias or id>` | `--permission-mode <mode>`, `--dangerously-skip-permissions` |
 | `codex` | 0.171.0 | spawn, prompt, wait, report, close | `-m <model>`, `-p <profile>` | `-s <sandbox>`, `--dangerously-bypass-approvals-and-sandbox` |
 | `agy` | 1.5.13 | spawn, prompt, wait, report, close | `--model <model>` | `--mode accept-edits\|auto\|plan`, `--dangerously-skip-permissions` |
@@ -70,6 +71,11 @@ the first-to-third spawns, reuse of a slot freed by `close`, a forced third
   pass only the `--env` override: a second `--standalone` makes `opencode`
   exit at startup with `Invalid value for flag --standalone: "2 occurrences"`,
   and `spawn` then fails with `timed out waiting for agent startup`.
+- On 2026-12-12 (herdr 0.9.5, opencode v2.5.1, macOS, an alias that passes
+  `--standalone`), `spawn ... --env 'OPENCODE_CONFIG_CONTENT={"model":"macbook-lm/ornith-1.5-35b-a3b-apex-mtp"}'`
+  started opencode on that model instead of the configured default; its
+  status line showed the override model, and a read-only prompt completed
+  through `wait` (exit 0) to `close`.
 - When `opencode` hits a provider quota or rate limit and enters a retry
   countdown, its spinner stays active, so herdr continues reporting `working`
   until `wait` times out.
