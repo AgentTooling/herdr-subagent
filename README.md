@@ -42,6 +42,13 @@ close                        ──▶     pane or tab closes
 - **Layouts.** By default the first two open delegates share a column to the
   right of the planner, stacked top to bottom, and the third and later ones
   each get a background tab. `--layout split` or `--layout tab` overrides it.
+- **Per-delegate model and config.** `spawn` takes repeatable
+  `--env KEY=VALUE` for per-pane environment variables. The `opencode` TUI
+  has no model flag, so pass `--env OPENCODE_CONFIG=<profile.json>` or
+  `--env 'OPENCODE_CONFIG_CONTENT={"model":"<provider>/<model>"}'` together
+  with `-- --standalone`. Several opencode delegates can then run different
+  models at once without touching your global opencode config. If your
+  `opencode` alias already passes `--standalone`, don't pass it again.
 - **Concurrency.** The skill follows your stated limit, or one running
   delegate per model backend. Use that for a local model server that serves
   one session at a time.
@@ -55,6 +62,8 @@ close                        ──▶     pane or tab closes
 ## Requirements
 
 - [herdr](https://herdr.dev) 0.7.5 or later, with the planner running inside it
+  (`--env` needs a herdr whose `pane split` and `tab create` accept `--env`;
+  verified on 0.9.5)
 - `bash` and `jq`
 - At least one delegate CLI, installed, signed in, and on `PATH`:
 
@@ -118,7 +127,7 @@ You can also run the bundled script yourself:
 
 ```sh
 S=~/.claude/skills/herdr-subagent/scripts/herdr-subagent.sh   # or your harness's path
-$S spawn sub-survey opencode                  # auto layout; --layout split|tab; -- <cli flags>
+$S spawn sub-survey opencode                  # auto layout; --layout split|tab; --env KEY=VALUE; -- <cli flags>
 $S prompt sub-survey task.txt                 # prints the report path
 $S wait sub-survey /tmp/herdr-subagent/sub-survey-….md
 $S read sub-survey 40                         # pane tail, for blocked/idle cases

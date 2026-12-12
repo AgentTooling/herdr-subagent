@@ -4,7 +4,7 @@
 # the report, and close it after acceptance.
 #
 # Usage:
-#   herdr-subagent.sh spawn  <name> <kind> [--layout auto|split|tab] [--cwd DIR] [-- AGENT_ARGS...]
+#   herdr-subagent.sh spawn  <name> <kind> [--layout auto|split|tab] [--cwd DIR] [--env KEY=VALUE]... [-- AGENT_ARGS...]
 #   herdr-subagent.sh prompt <name> <prompt-file>     # prints the report path
 #   herdr-subagent.sh wait   <name> <report-path> [timeout-seconds]
 #   herdr-subagent.sh read   <name> [lines]
@@ -70,14 +70,15 @@ column_panes() { # tab -> panes of open split delegates in that tab, top to bott
 }
 
 cmd_spawn() {
-  [ $# -ge 2 ] || die "usage: spawn <name> <kind> [--layout auto|split|tab] [--cwd DIR] [-- AGENT_ARGS...]"
+  [ $# -ge 2 ] || die "usage: spawn <name> <kind> [--layout auto|split|tab] [--cwd DIR] [--env KEY=VALUE]... [-- AGENT_ARGS...]"
   local name=$1 kind=$2 layout=auto cwd=$PWD out pane tab code i bottom="" n=0 p
   shift 2
-  local -a args=()
+  local -a envs=() args=()
   while [ $# -gt 0 ]; do
     case $1 in
       --layout) [ $# -ge 2 ] || die "--layout needs a value"; layout=$2; shift 2 ;;
       --cwd) [ $# -ge 2 ] || die "--cwd needs a value"; cwd=$2; shift 2 ;;
+      --env) [ $# -ge 2 ] || die "--env needs KEY=VALUE"; [[ $2 == *=* ]] || die "--env must be KEY=VALUE"; envs+=(--env "$2"); shift 2 ;;
       --) shift; args=("$@"); break ;;
       *) die "unknown option: $1" ;;
     esac
@@ -102,14 +103,14 @@ cmd_spawn() {
   case $layout in
     split)
       if [ -z "$bottom" ]; then # start the column to the right of the planner
-        out=$(herdr pane split --current --direction right --no-focus --cwd "$cwd")
+        out=$(herdr pane split --current --direction right --no-focus --cwd "$cwd" ${envs[@]+"${envs[@]}"})
       else # stack below the column's bottom pane, halving it
-        out=$(herdr pane split "$bottom" --direction down --ratio 0.5 --no-focus --cwd "$cwd")
+        out=$(herdr pane split "$bottom" --direction down --ratio 0.5 --no-focus --cwd "$cwd" ${envs[@]+"${envs[@]}"})
       fi
       pane=$(jq -r '.result.pane.pane_id' <<<"$out")
       tab=$(jq -r '.result.pane.tab_id' <<<"$out") ;;
     tab)
-      out=$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$cwd" --label "$name" --no-focus)
+      out=$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$cwd" --label "$name" --no-focus ${envs[@]+"${envs[@]}"})
       pane=$(jq -r '.result.root_pane.pane_id' <<<"$out")
       tab=$(jq -r '.result.tab.tab_id' <<<"$out") ;;
   esac

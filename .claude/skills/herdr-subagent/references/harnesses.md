@@ -21,7 +21,7 @@ configuration, so install it only when the user asks.
 
 | Kind | Tested version | Verified | Model flag | Permission and mode flags |
 | --- | --- | --- | --- | --- |
-| `opencode` | v2.3.2 | full lifecycle in split and tab: spawn, prompt, wait, multi-turn steer, escalate, close | none in the interactive TUI; uses the configured default | `--auto` |
+| `opencode` | v2.4.2 | full lifecycle in split and tab, including concurrent `--standalone` instances with per-launch config overrides | none in TUI; use `--env OPENCODE_CONFIG=<file>` or `--env 'OPENCODE_CONFIG_CONTENT={"model":"<provider>/<model>"}'` with `-- --standalone` (skip it if the user's `opencode` command already passes it) | `--auto`, `--standalone` |
 | `claude` | 2.1.330 | spawn, prompt, wait, report, close | `--model <alias or id>` | `--permission-mode <mode>`, `--dangerously-skip-permissions` |
 | `codex` | 0.171.0 | spawn, prompt, wait, report, close | `-m <model>`, `-p <profile>` | `-s <sandbox>`, `--dangerously-bypass-approvals-and-sandbox` |
 | `agy` | 1.5.13 | spawn, prompt, wait, report, close | `--model <model>` | `--mode accept-edits\|auto\|plan`, `--dangerously-skip-permissions` |
@@ -55,9 +55,24 @@ the first-to-third spawns, reuse of a slot freed by `close`, a forced third
   clone inside the skill's report folder, so the contract now forbids that
   folder explicitly.
 
-- The interactive TUI has no model flag. It always uses the model set in the
-  opencode configuration, so changing it means changing that configuration,
-  which is the user's decision.
+- The interactive TUI has no `--model` flag. To select a different model or
+  run multiple concurrent `opencode` delegates with different configs without
+  modifying `~/.config/opencode/opencode.json`, pass either
+  `--env OPENCODE_CONFIG=/path/to/profile.json` or
+  `--env 'OPENCODE_CONFIG_CONTENT={"model":"<provider>/<model>"}'` **together
+  with `-- --standalone`**. Both env vars merge on top of the global config.
+  Without `--standalone`, `opencode` connects to its shared background server
+  (`opencode service`) and ignores those env vars.
+- The pane starts the CLI from the user's interactive shell, so a shell alias
+  or wrapper for `opencode` applies. Before adding `-- --standalone`, check
+  what `opencode` expands to, for example with `zsh -ic 'type opencode'` (use
+  the user's shell). If it already passes `--standalone`, rely on that and
+  pass only the `--env` override: a second `--standalone` makes `opencode`
+  exit at startup with `Invalid value for flag --standalone: "2 occurrences"`,
+  and `spawn` then fails with `timed out waiting for agent startup`.
+- When `opencode` hits a provider quota or rate limit and enters a retry
+  countdown, its spinner stays active, so herdr continues reporting `working`
+  until `wait` times out.
 - opencode is often pointed at a local model server that can serve only one
   session at a time. Ask, or follow the user's stated limit, before running two.
 - With a default configuration, writing the report outside the project

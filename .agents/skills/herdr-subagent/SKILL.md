@@ -23,8 +23,10 @@ Determine these from the request. Ask only for what you cannot determine.
 1. **Task**: a self-contained description, or a Goal Ledger phase ID.
 2. **Kind**: the agent CLI. Default `opencode`. Supported: `opencode`,
    `agy`, `codex`, `claude`. The script refuses other kinds.
-3. **Model**: the CLI's configured default. Pass a model flag only when the
-   user names a model.
+3. **Model**: the CLI's configured default. Override it only when the user
+   names a model (via the harness's model flag, or for `opencode`, via `--env`
+   with `OPENCODE_CONFIG` / `OPENCODE_CONFIG_CONTENT` and `-- --standalone`;
+   see [references/harnesses.md](references/harnesses.md)).
 4. **Layout**: `auto` by default. The first two open delegates share a
    column to the right of your pane, stacked top to bottom; the third and
    later ones each get a background tab. A slot frees up when its delegate
@@ -51,8 +53,11 @@ Stop and tell the user if any check fails.
 
 1. **Name it** `sub-<short-task>`, using only letters, digits, `.`, `_` and `-`.
 2. **Spawn**: run `herdr-subagent.sh spawn <name> <kind>`, adding
-   `--layout split|tab` only to override the default. Add `-- <cli flags>`
-   only for flags the user asked for. It prints the layout it chose, the pane
+   `--layout split|tab` only to override the default, repeatable
+   `--env KEY=VALUE` for per-pane environment variables, and `-- <cli flags>`
+   only for flags the user asked for (or `-- --standalone` when overriding
+   `opencode` config via `--env`, unless the user's `opencode` command, such
+   as a shell alias, already passes it; see the harness notes). It prints the layout it chose, the pane
    and the tab, and it fails if the CLI is not on PATH or herdr cannot start it.
    Then run `herdr-subagent.sh read <name> 20` once. Confirm the CLI is at its
    input prompt. If it shows an update offer, a folder-trust question, or a
