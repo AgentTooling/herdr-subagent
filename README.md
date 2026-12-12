@@ -46,7 +46,7 @@ close                        ──▶     pane or tab closes
   delegate per model backend. Use that for a local model server that serves
   one session at a time.
 - **Goal Ledger.** With the
-  [goal-ledger](https://github.com/jpbaking/goal-ledger) skills, this is the
+  [goal-ledger](https://github.com/AgentTooling/goal-ledger) skills, this is the
   transport for a delegated phase. The executor gets the standard
   `goal-ledger-execute` prompt, `needs-human` escalations are answered in the
   phase file and then steered into the same session, and the session closes
@@ -77,7 +77,7 @@ into Antigravity CLI, Codex, Claude Code, Gemini CLI, Cline, or OpenCode:
 
 ```text
 Install herdr-subagent. Using git with my existing credentials (do not
-download raw files or archives), clone https://github.com/jpbaking/herdr-subagent
+download raw files or archives), clone https://github.com/AgentTooling/herdr-subagent
 at tag v0.1.3 with --depth 1 and git's terminal prompt disabled
 (GIT_TERMINAL_PROMPT=0) into a new temporary directory outside any project;
 a "not a commit" warning about the tag is normal. If the clone fails for lack

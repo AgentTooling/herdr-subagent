@@ -12,7 +12,7 @@ no global rule, so this install changes no instruction file such as
 including its `.gitignore`. When the skill is used, it writes reports and
 session state only to `$TMPDIR/herdr-subagent/` (or `/tmp/herdr-subagent/`).
 
-Source remote: `https://github.com/jpbaking/herdr-subagent`. If the user
+Source remote: `https://github.com/AgentTooling/herdr-subagent`. If the user
 named a fork, mirror, enterprise host, SSH remote, or tag, substitute it
 everywhere below.
 
@@ -45,16 +45,16 @@ contributor layout, not install destinations.
    `/tmp/herdr-subagent/`: the skill keeps its reports and session state
    there, and step 6 deletes `<tmp>`.
 3. Check access without prompting for a password:
-   `GIT_TERMINAL_PROMPT=0 git ls-remote --tags https://github.com/jpbaking/herdr-subagent`.
+   `GIT_TERMINAL_PROMPT=0 git ls-remote --tags https://github.com/AgentTooling/herdr-subagent`.
    If it fails with an authentication or not-found error, STOP. Tell the user
    to authenticate the way they normally do for that host, for example
    `gh auth login --hostname <host>` then `gh auth setup-git --hostname <host>`,
    or loading their SSH key, and then to ask you to retry. Do not try raw or
    archive URLs instead.
 4. Clone, preferring plain git:
-   - `GIT_TERMINAL_PROMPT=0 git clone --depth 1 [--branch <tag>] https://github.com/jpbaking/herdr-subagent <tmp>/herdr-subagent`;
+   - `GIT_TERMINAL_PROMPT=0 git clone --depth 1 [--branch <tag>] https://github.com/AgentTooling/herdr-subagent <tmp>/herdr-subagent`;
    - or, if the user prefers `gh`:
-     `gh repo clone jpbaking/herdr-subagent <tmp>/herdr-subagent -- --depth 1 [--branch <tag>]`
+     `gh repo clone AgentTooling/herdr-subagent <tmp>/herdr-subagent -- --depth 1 [--branch <tag>]`
      (for a fork or enterprise host, use `<host>/<owner>/<repo>`; for a fork,
      `gh` also adds and fetches an `upstream` remote).
    With `--branch <tag>`, git may print
@@ -159,7 +159,7 @@ approval**. Do not leave two active copies for one harness.
 ## Update
 
 To see whether a newer release exists, run
-`GIT_TERMINAL_PROMPT=0 git ls-remote --tags https://github.com/jpbaking/herdr-subagent`
+`GIT_TERMINAL_PROMPT=0 git ls-remote --tags https://github.com/AgentTooling/herdr-subagent`
 and compare it with the installed tag. Do not fetch a raw version file. Then
 run this contract again. It is idempotent: identical copies are replaced with
 identical copies. A run with nothing new to install should report no content
