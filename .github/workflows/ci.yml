@@ -1,11 +1,19 @@
 name: CI
 
 on:
+  # Only these: with every branch, a pull request would run everything twice.
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
   contents: read
+
+# A newer push cancels the run it makes outdated, except on a release tag.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   checks:
